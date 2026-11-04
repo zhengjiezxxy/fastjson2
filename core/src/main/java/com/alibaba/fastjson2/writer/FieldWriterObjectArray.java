@@ -187,7 +187,7 @@ final class FieldWriterObjectArray<T>
                     previousObjectWriter = getItemWriter(jsonWriter, itemClass);
                     previousClass = itemClass;
                     if (itemRefDetect) {
-                        itemRefDetect = !ObjectWriterProvider.isNotReferenceDetect(itemClass);
+                        itemRefDetect = !jsonWriter.getContext().getProvider().isNotReferenceDetect0(itemClass);
                     }
                     previousItemRefDetect = itemRefDetect;
                 } else {

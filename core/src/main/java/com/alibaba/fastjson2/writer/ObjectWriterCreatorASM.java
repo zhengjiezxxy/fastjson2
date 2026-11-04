@@ -1118,6 +1118,7 @@ public class ObjectWriterCreatorASM extends ObjectWriterCreator {
         boolean pop = false;
         if ((Collection.class.isAssignableFrom(fieldClass) || fieldClass.isArray())
                 && !mwc.disableReferenceDetect()
+                && !mwc.provider.isNotReferenceDetect0(fieldClass)
         ) {
             int REF_PATH = mwc.var("REF_PATH");
             if (endFieldValue_ == null) {
@@ -1727,7 +1728,7 @@ public class ObjectWriterCreatorASM extends ObjectWriterCreator {
 
         mw.visitLabel(notNull_);
 
-        boolean refDetection = (!mwc.disableSupportArrayMapping()) && !ObjectWriterProvider.isNotReferenceDetect(fieldClass);
+        boolean refDetection = (!mwc.disableSupportArrayMapping()) && !mwc.provider.isNotReferenceDetect0(fieldClass);
         if (refDetection) {
             int REF_PATH = mwc.var("REF_PATH");
             Label endDetect_ = new Label(), refSetPath_ = new Label();
@@ -1843,7 +1844,7 @@ public class ObjectWriterCreatorASM extends ObjectWriterCreator {
 
         mw.visitLabel(listNotNull_);
 
-        if (!disableReferenceDetect) {
+        if (!disableReferenceDetect && !mwc.provider.isNotReferenceDetect0(fieldClass)) {
             Label endDetect_ = new Label(), refSetPath_ = new Label();
 
             mwc.genIsEnabled(JSONWriter.Feature.ReferenceDetection.mask, endDetect_);
@@ -1911,7 +1912,7 @@ public class ObjectWriterCreatorASM extends ObjectWriterCreator {
                     METHOD_DESC_WRITE_LIST);
         }
 
-        if (!disableReferenceDetect) {
+        if (!disableReferenceDetect && !mwc.provider.isNotReferenceDetect0(fieldClass)) {
             mw.aload(JSON_WRITER);
             mw.aload(LIST);
             mw.invokevirtual(TYPE_JSON_WRITER, "popPath0", "(Ljava/lang/Object;)V");
@@ -2295,7 +2296,7 @@ public class ObjectWriterCreatorASM extends ObjectWriterCreator {
                 }
             }
         } else {
-            boolean refDetection = !ObjectWriterProvider.isNotReferenceDetect(fieldClass);
+            boolean refDetection = !mwc.provider.isNotReferenceDetect0(fieldClass);
             if (refDetection) {
                 Label endDetect_ = new Label(), refSetPath_ = new Label();
 
@@ -2628,7 +2629,7 @@ public class ObjectWriterCreatorASM extends ObjectWriterCreator {
 
         boolean disableReferenceDetect = mwc.disableReferenceDetect();
 
-        boolean refDetection = (!disableReferenceDetect) && !ObjectWriterProvider.isNotReferenceDetect(fieldClass);
+        boolean refDetection = (!disableReferenceDetect) && !mwc.provider.isNotReferenceDetect0(fieldClass);
         int FIELD_VALUE = mwc.var(fieldClass);
 
         Integer REF_PATH = null;
@@ -2968,10 +2969,12 @@ public class ObjectWriterCreatorASM extends ObjectWriterCreator {
         Class<?> fieldClass = fieldWriter.fieldClass;
         MethodWriter mw = mwc.mw;
 
+        boolean refDetection = !disableReferenceDetect && !mwc.provider.isNotReferenceDetect0(fieldClass);
+
         int LIST = mwc.var(fieldClass);
         int REF_PATH = -1;
 
-        if (!disableReferenceDetect) {
+        if (refDetection) {
             REF_PATH = mwc.var("REF_PATH");
         }
 
@@ -3012,7 +3015,7 @@ public class ObjectWriterCreatorASM extends ObjectWriterCreator {
             mw.visitLabel(ignoreEmptyEnd_);
         }
 
-        if (!disableReferenceDetect) {
+        if (refDetection) {
             Label endDetect_ = new Label(), refSetPath_ = new Label();
 
             mwc.genIsEnabled(JSONWriter.Feature.ReferenceDetection.mask, endDetect_);
@@ -3061,7 +3064,7 @@ public class ObjectWriterCreatorASM extends ObjectWriterCreator {
             mw.visitLabel(endDetect_);
         }
 
-        Label writeEnd_ = !disableReferenceDetect ? new Label() : notNull_;
+        Label writeEnd_ = refDetection ? new Label() : notNull_;
 
         {
             Label notWriteEmptyArrayEnd_ = new Label();
@@ -3102,7 +3105,7 @@ public class ObjectWriterCreatorASM extends ObjectWriterCreator {
                     METHOD_DESC_WRITE_LIST);
         }
 
-        if (!disableReferenceDetect) {
+        if (refDetection) {
             mw.visitLabel(writeEnd_);
 
             mw.aload(JSON_WRITER);

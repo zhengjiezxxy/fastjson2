@@ -1046,8 +1046,21 @@ public class ObjectWriterProvider
      * @return true if the class should not have reference detection, false otherwise
      */
     public boolean isNotReferenceDetect0(Class<?> clazz) {
-        return (disableListReferenceDetect && Collection.class.isAssignableFrom(clazz))
-                || isNotReferenceDetect(clazz);
+        return isDisableListReferenceDetect(clazz) || isNotReferenceDetect(clazz);
+    }
+
+    /**
+     * Checks if reference detection is disabled for the specified {@link java.util.Collection} type
+     * under this provider's configuration.
+     * <p>
+     * This method only covers the collection switch. Use {@link #isNotReferenceDetect0(Class)} when
+     * the class-level exclusions should be applied as well.
+     *
+     * @param clazz the class to check
+     * @return true if collection reference detection is disabled for the class, false otherwise
+     */
+    public boolean isDisableListReferenceDetect(Class<?> clazz) {
+        return disableListReferenceDetect && Collection.class.isAssignableFrom(clazz);
     }
 
     /**

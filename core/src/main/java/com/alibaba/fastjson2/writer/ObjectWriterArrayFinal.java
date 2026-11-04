@@ -88,7 +88,7 @@ final class ObjectWriterArrayFinal
 
         boolean refDetect = jsonWriter.isRefDetect();
         if (refDetect) {
-            refDetect = this.refDetect;
+            refDetect = !jsonWriter.getContext().getProvider().isNotReferenceDetect0(itemClass);
         }
 
         Object[] list = (Object[]) object;
@@ -132,7 +132,7 @@ final class ObjectWriterArrayFinal
 
         boolean refDetect = jsonWriter.isRefDetect();
         if (refDetect) {
-            refDetect = this.refDetect;
+            refDetect = !jsonWriter.getContext().getProvider().isNotReferenceDetect0(itemClass);
         }
 
         Object[] list = (Object[]) object;

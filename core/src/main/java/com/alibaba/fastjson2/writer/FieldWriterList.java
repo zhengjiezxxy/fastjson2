@@ -24,7 +24,6 @@ public class FieldWriterList<T>
 
     final Type itemType;
     final Class itemClass;
-    final boolean itemClassNotReferenceDetect;
     ObjectWriter listWriter;
     ObjectWriter itemObjectWriter;
     final boolean writeAsString;
@@ -65,7 +64,6 @@ public class FieldWriterList<T>
         } else {
             itemClass = TypeUtils.getMapping(itemType);
         }
-        this.itemClassNotReferenceDetect = itemClass != null && ObjectWriterProvider.isNotReferenceDetect(itemClass);
 
         if (format != null) {
             if (itemClass == Date.class) {
@@ -184,11 +182,7 @@ public class FieldWriterList<T>
                 previousObjectWriter = getItemWriter(jsonWriter, itemClass);
                 previousClass = itemClass;
                 if (refDetect) {
-                    if (itemClass == this.itemClass) {
-                        refDetect = !itemClassNotReferenceDetect;
-                    } else {
-                        refDetect = !ObjectWriterProvider.isNotReferenceDetect(itemClass);
-                    }
+                    refDetect = !jsonWriter.getContext().getProvider().isNotReferenceDetect0(itemClass);
                 }
             }
             itemObjectWriter = previousObjectWriter;
@@ -255,7 +249,7 @@ public class FieldWriterList<T>
                 previousClass = itemClass;
                 previousObjectWriter = itemObjectWriter;
                 if (itemRefDetect) {
-                    itemRefDetect = !ObjectWriterProvider.isNotReferenceDetect(itemClass);
+                    itemRefDetect = !jsonWriter.getContext().getProvider().isNotReferenceDetect0(itemClass);
                 }
                 previousItemRefDetect = itemRefDetect;
             }
@@ -314,11 +308,7 @@ public class FieldWriterList<T>
                 previousObjectWriter = getItemWriter(jsonWriter, itemClass);
                 previousClass = itemClass;
                 if (refDetect) {
-                    if (itemClass == this.itemClass) {
-                        refDetect = !itemClassNotReferenceDetect;
-                    } else {
-                        refDetect = !ObjectWriterProvider.isNotReferenceDetect(itemClass);
-                    }
+                    refDetect = !jsonWriter.getContext().getProvider().isNotReferenceDetect0(itemClass);
                 }
             }
             itemObjectWriter = previousObjectWriter;
@@ -387,7 +377,7 @@ public class FieldWriterList<T>
                 previousClass = itemClass;
                 previousObjectWriter = itemObjectWriter;
                 if (itemRefDetect) {
-                    itemRefDetect = !ObjectWriterProvider.isNotReferenceDetect(itemClass);
+                    itemRefDetect = !jsonWriter.getContext().getProvider().isNotReferenceDetect0(itemClass);
                 }
                 previousItemRefDetect = itemRefDetect;
             }
@@ -469,12 +459,16 @@ public class FieldWriterList<T>
             }
         }
 
-        String refPath = jsonWriter.setPath(this, value);
-        if (refPath != null) {
-            writeFieldName(jsonWriter);
-            jsonWriter.writeReference(refPath);
-            jsonWriter.popPath(value);
-            return true;
+        boolean refDetect = jsonWriter.isRefDetect()
+                && !jsonWriter.getContext().getProvider().isNotReferenceDetect0(value.getClass());
+        if (refDetect) {
+            String refPath = jsonWriter.setPath(this, value);
+            if (refPath != null) {
+                writeFieldName(jsonWriter);
+                jsonWriter.writeReference(refPath);
+                jsonWriter.popPath(value);
+                return true;
+            }
         }
 
         if (itemType == String.class) {
@@ -482,7 +476,9 @@ public class FieldWriterList<T>
         } else {
             writeList(jsonWriter, value);
         }
-        jsonWriter.popPath(value);
+        if (refDetect) {
+            jsonWriter.popPath(value);
+        }
         return true;
     }
 
@@ -495,7 +491,8 @@ public class FieldWriterList<T>
             return;
         }
 
-        boolean refDetect = jsonWriter.isRefDetect();
+        boolean refDetect = jsonWriter.isRefDetect()
+                && !jsonWriter.getContext().getProvider().isNotReferenceDetect0(value.getClass());
 
         if (refDetect) {
             String refPath = jsonWriter.setPath(fieldName, value);

@@ -88,7 +88,7 @@ final class ObjectWriterArray
                 previousObjectWriter = itemObjectWriter;
 
                 if (refDetect) {
-                    refDetect = !ObjectWriterProvider.isNotReferenceDetect(itemClass);
+                    refDetect = !jsonWriter.getContext().getProvider().isNotReferenceDetect0(itemClass);
                 }
             }
 
@@ -151,7 +151,7 @@ final class ObjectWriterArray
                 previousObjectWriter = itemObjectWriter;
 
                 if (refDetect) {
-                    refDetect = !ObjectWriterProvider.isNotReferenceDetect(itemClass);
+                    refDetect = !jsonWriter.getContext().getProvider().isNotReferenceDetect0(itemClass);
                 }
             }
 

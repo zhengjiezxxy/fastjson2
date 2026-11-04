@@ -117,7 +117,7 @@ public class FieldWriterObjectFinal<T>
             return;
         }
 
-        boolean refDetect = this.refDetect && jsonWriter.isRefDetect();
+        boolean refDetect = jsonWriter.isRefDetect() && !jsonWriter.getContext().getProvider().isNotReferenceDetect0(fieldClass);
 
         if (refDetect) {
             if (value == object) {

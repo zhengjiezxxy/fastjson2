@@ -105,7 +105,7 @@ final class ObjectWriterImplCollection
                 previousObjectWriter = itemObjectWriter;
             }
 
-            boolean itemRefDetect = refDetect && !ObjectWriterProvider.isNotReferenceDetect(itemClass);
+            boolean itemRefDetect = refDetect && !jsonWriter.getContext().getProvider().isNotReferenceDetect0(itemClass);
 
             if (itemRefDetect) {
                 String refPath = jsonWriter.setPath(i, item);
@@ -172,7 +172,7 @@ final class ObjectWriterImplCollection
             } else {
                 itemObjectWriter = jsonWriter.getContext().getProvider()
                         .getObjectWriter(itemClass, itemClass, jsonWriter.getFeatures(features) | this.features);
-                itemRefDetect = refDetect && !ObjectWriterProvider.isNotReferenceDetect(itemClass);
+                itemRefDetect = refDetect && !jsonWriter.getContext().getProvider().isNotReferenceDetect0(itemClass);
                 previousClass = itemClass;
                 previousObjectWriter = itemObjectWriter;
                 previousRefDetect = itemRefDetect;

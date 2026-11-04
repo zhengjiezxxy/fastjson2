@@ -39,7 +39,6 @@ final class ObjectWriterImplList
     final Class itemClass;
     final Type itemType;
     final long features;
-    final boolean itemClassRefDetect;
     volatile ObjectWriter itemClassWriter;
     volatile ObjectWriterImplList sortedItemsWriter;
 
@@ -55,7 +54,6 @@ final class ObjectWriterImplList
         this.itemClass = itemClass;
         this.itemType = itemType;
         this.features = features;
-        this.itemClassRefDetect = itemClass != null && !ObjectWriterProvider.isNotReferenceDetect(itemClass);
     }
 
     /**
@@ -202,9 +200,8 @@ final class ObjectWriterImplList
                 continue;
             }
 
-            boolean refDetect = (itemClass == this.itemClass)
-                    ? this.itemClassRefDetect && jsonWriter.isRefDetect()
-                    : jsonWriter.isRefDetect(item);
+            boolean refDetect = jsonWriter.isRefDetect()
+                    && !context.provider.isNotReferenceDetect0(itemClass);
 
             ObjectWriter itemObjectWriter;
 
@@ -359,27 +356,25 @@ final class ObjectWriterImplList
                     && itemClassWriter != null
                     && (context.getFeatures() & JSONWriter.Feature.SortFieldNamesAlphabetically.mask) == 0) {
                 itemObjectWriter = itemClassWriter;
-                refDetect = this.itemClassRefDetect && jsonWriter.isRefDetect();
+                refDetect = jsonWriter.isRefDetect()
+                        && !context.provider.isNotReferenceDetect0(itemClass);
             } else if (itemClass == previousClass) {
                 itemObjectWriter = previousObjectWriter;
                 refDetect = previousRefDetect;
             } else {
                 if (itemClass == JSONObject.class) {
                     itemObjectWriter = ObjectWriterImplMap.INSTANCE;
-                    refDetect = jsonWriter.isRefDetect();
                 } else if (itemClass == CLASS_JSON_OBJECT_1x) {
                     itemObjectWriter = ObjectWriterImplMap.INSTANCE_1x;
-                    refDetect = jsonWriter.isRefDetect();
                 } else if (itemClass == JSONArray.class) {
                     itemObjectWriter = ObjectWriterImplList.INSTANCE_JSON_ARRAY;
-                    refDetect = jsonWriter.isRefDetect();
                 } else if (itemClass == CLASS_JSON_ARRAY_1x) {
                     itemObjectWriter = ObjectWriterImplList.INSTANCE_JSON_ARRAY_1x;
-                    refDetect = jsonWriter.isRefDetect();
                 } else {
                     itemObjectWriter = context.provider.getObjectWriter(itemClass, itemClass, jsonWriter.getFeatures(features) | this.features);
-                    refDetect = jsonWriter.isRefDetect(item);
                 }
+                refDetect = jsonWriter.isRefDetect()
+                        && !context.provider.isNotReferenceDetect0(itemClass);
 
                 previousClass = itemClass;
                 previousObjectWriter = itemObjectWriter;

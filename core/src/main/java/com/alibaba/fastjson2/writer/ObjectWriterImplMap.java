@@ -40,7 +40,6 @@ public final class ObjectWriterImplMap
     final Type keyType;
     final Type valueType;
     final String format;
-    final boolean valueTypeRefDetect;
     volatile ObjectWriter keyWriter;
     volatile ObjectWriter valueWriter;
     volatile VariantValueWriter variantValueWriter;
@@ -74,11 +73,6 @@ public final class ObjectWriterImplMap
         this.objectType = objectType;
         this.features = features;
 
-        if (valueType == null) {
-            this.valueTypeRefDetect = true;
-        } else {
-            this.valueTypeRefDetect = !ObjectWriterProvider.isNotReferenceDetect(TypeUtils.getClass(valueType));
-        }
         contentAs = (features & FieldInfo.CONTENT_AS) != 0;
 
         String typeName = TypeUtils.getTypeName(objectClass);
@@ -240,7 +234,7 @@ public final class ObjectWriterImplMap
                     } else {
                         Class<?> entryKeyClass = entryKey.getClass();
                         boolean keyRefDetect = contextRefDetect
-                                && !ObjectWriterProvider.isNotReferenceDetect(entryKeyClass);
+                                && !provider.isNotReferenceDetect0(entryKeyClass);
 
                         String refPath = null;
                         if (keyRefDetect) {
@@ -317,12 +311,8 @@ public final class ObjectWriterImplMap
             }
 
             boolean valueRefDetecChanged = false;
-            boolean valueRefDetect;
-            if (valueClass == this.valueType) {
-                valueRefDetect = contextRefDetect && this.valueTypeRefDetect;
-            } else {
-                valueRefDetect = contextRefDetect && !ObjectWriterProvider.isNotReferenceDetect(valueClass);
-            }
+            boolean valueRefDetect = contextRefDetect
+                    && !provider.isNotReferenceDetect0(valueClass);
 
             if (valueRefDetect) {
                 if (value == object) {
@@ -683,6 +673,7 @@ public final class ObjectWriterImplMap
             }
 
             boolean valueRefDetect = refDetect && !isPrimitiveOrEnum
+                    && !provider.isDisableListReferenceDetect(valueClass)
                     && (strKey != null || key instanceof Integer || key instanceof Long);
             if (valueRefDetect) {
                 if (value == object) {
